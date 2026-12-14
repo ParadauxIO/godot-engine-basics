@@ -1,12 +1,71 @@
 [gd_scene format=3 uid="uid://wao28mlxn1iu"]
 
 [ext_resource type="Script" uid="uid://c3piwxrnnpujv" path="res://Scripts/Player.cs" id="1_4flbx"]
+[ext_resource type="Script" uid="uid://bnogt3cysl257" path="res://Scripts/BeanAnimator.cs" id="2_i3pqv"]
 [ext_resource type="Script" uid="uid://cqu2yssqrqk6c" path="res://Scripts/CameraController.cs" id="2_onrkg"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_dvup1"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hqtel"]
+albedo_color = Color(0.96, 0.56, 0.42, 1)
+roughness = 0.55
 
-[sub_resource type="BoxMesh" id="BoxMesh_3imfn"]
-size = Vector3(0.25, 0.25, 1)
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sweqy"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2hs0m"]
+albedo_color = Color(0.98, 0.98, 0.96, 1)
+roughness = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_1jxqw"]
+radius = 0.11
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dw050"]
+albedo_color = Color(0.08, 0.06, 0.07, 1)
+roughness = 0.15
+
+[sub_resource type="SphereMesh" id="SphereMesh_b26j0"]
+radius = 0.05
+height = 0.1
+
+[sub_resource type="SphereMesh" id="SphereMesh_n7ghd"]
+radius = 0.11
+height = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_nvl01"]
+radius = 0.05
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivps1"]
+albedo_color = Color(1, 0.55, 0.6, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_urp6f"]
+radius = 0.07
+height = 0.14
+
+[sub_resource type="SphereMesh" id="SphereMesh_bwjto"]
+radius = 0.07
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_606se"]
+albedo_color = Color(0.3, 0.6, 0.25, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_u1c27"]
+top_radius = 0.02
+bottom_radius = 0.03
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_op7ga"]
+albedo_color = Color(0.36, 0.72, 0.29, 1)
+roughness = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_q13i1"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_pylmc"]
+radius = 0.1
+height = 0.2
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sh265"]
 
@@ -18,12 +77,70 @@ script = ExtResource("1_4flbx")
 _playerModel = NodePath("Body")
 _cameraController = NodePath("CameraPivot")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=789499744]
-mesh = SubResource("CapsuleMesh_dvup1")
+[node name="Body" type="Node3D" parent="." unique_id=500554085]
 
-[node name="ForwardDirection" type="MeshInstance3D" parent="Body" unique_id=1672163286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
-mesh = SubResource("BoxMesh_3imfn")
+[node name="Rig" type="Node3D" parent="Body" unique_id=20131336 node_paths=PackedStringArray("_body", "_eyes", "_sprout")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+script = ExtResource("2_i3pqv")
+_body = NodePath("../..")
+_eyes = NodePath("Eyes")
+_sprout = NodePath("Sprout")
+
+[node name="BeanMesh" type="MeshInstance3D" parent="Body/Rig" unique_id=306801845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+material_override = SubResource("StandardMaterial3D_hqtel")
+mesh = SubResource("CapsuleMesh_sweqy")
+
+[node name="Eyes" type="Node3D" parent="Body/Rig" unique_id=1132096924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+
+[node name="EyeL" type="MeshInstance3D" parent="Body/Rig/Eyes" unique_id=1402291857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0, -0.44)
+material_override = SubResource("StandardMaterial3D_2hs0m")
+mesh = SubResource("SphereMesh_1jxqw")
+
+[node name="PupilL" type="MeshInstance3D" parent="Body/Rig/Eyes" unique_id=1053555162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, -0.01, -0.53)
+material_override = SubResource("StandardMaterial3D_dw050")
+mesh = SubResource("SphereMesh_b26j0")
+
+[node name="EyeR" type="MeshInstance3D" parent="Body/Rig/Eyes" unique_id=182225569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0, -0.44)
+material_override = SubResource("StandardMaterial3D_2hs0m")
+mesh = SubResource("SphereMesh_n7ghd")
+
+[node name="PupilR" type="MeshInstance3D" parent="Body/Rig/Eyes" unique_id=1134798066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.01, -0.53)
+material_override = SubResource("StandardMaterial3D_dw050")
+mesh = SubResource("SphereMesh_nvl01")
+
+[node name="CheekL" type="MeshInstance3D" parent="Body/Rig" unique_id=92188654]
+transform = Transform3D(0.79999894, 0, 0.2100005, 0, 0.6, 0, -0.60000145, 0, 0.2799996, -0.3, 1.17, -0.39)
+material_override = SubResource("StandardMaterial3D_ivps1")
+mesh = SubResource("SphereMesh_urp6f")
+
+[node name="CheekR" type="MeshInstance3D" parent="Body/Rig" unique_id=941319674]
+transform = Transform3D(0.79999894, 0, -0.2100005, 0, 0.6, 0, 0.60000145, 0, 0.2799996, 0.3, 1.17, -0.39)
+material_override = SubResource("StandardMaterial3D_ivps1")
+mesh = SubResource("SphereMesh_bwjto")
+
+[node name="Sprout" type="Node3D" parent="Body/Rig" unique_id=1237475380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.97, 0)
+
+[node name="Stem" type="MeshInstance3D" parent="Body/Rig/Sprout" unique_id=1822599941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+material_override = SubResource("StandardMaterial3D_606se")
+mesh = SubResource("CylinderMesh_u1c27")
+
+[node name="LeafL" type="MeshInstance3D" parent="Body/Rig/Sprout" unique_id=129959500]
+transform = Transform3D(1.1782, 0.10565457, 0, -0.5494037, 0.22657694, 0, 0, 0, 0.6, -0.1, 0.22, 0)
+material_override = SubResource("StandardMaterial3D_op7ga")
+mesh = SubResource("SphereMesh_q13i1")
+
+[node name="LeafR" type="MeshInstance3D" parent="Body/Rig/Sprout" unique_id=1099933220]
+transform = Transform3D(1.1782, -0.10565457, 0, 0.5494037, 0.22657694, 0, 0, 0, 0.6, 0.1, 0.22, 0)
+material_override = SubResource("StandardMaterial3D_op7ga")
+mesh = SubResource("SphereMesh_pylmc")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1926044678]
 shape = SubResource("CapsuleShape3D_sh265")
