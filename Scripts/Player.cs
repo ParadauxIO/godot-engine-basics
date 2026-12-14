@@ -31,6 +31,12 @@ public partial class Player : CharacterBody3D
     /// </summary>
     [Export] private float _maxStepHeight = 0.3f;
 
+    [ExportGroup("Respawn")]
+    /// <summary>
+    /// If the player falls below this height (world Y, in meters), they're sent back to where they started.
+    /// </summary>
+    [Export] private float _fallLimit = -10f;
+
     #endregion
 
     #region References
@@ -63,6 +69,11 @@ public partial class Player : CharacterBody3D
     private bool IsGrounded => IsOnFloor() || _steppedDownLastFrame;
 
     /// <summary>
+    /// Where the player was placed in the level, recorded in _Ready. Respawns put them back here.
+    /// </summary>
+    private Transform3D _spawnTransform;
+
+    /// <summary>
     /// Gravity value retrieved from project settings to match other physics objects
     /// </summary>
     private float gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
@@ -76,6 +87,7 @@ public partial class Player : CharacterBody3D
     public override void _Ready()
     {
         Instance = this;
+        _spawnTransform = GlobalTransform;
 
         // Stick to the ground when walking *down* steps instead of briefly falling off each one.
         // The default snap (0.1 m) is shorter than a step, so match it to the step height.
@@ -107,8 +119,28 @@ public partial class Player : CharacterBody3D
         // Skip on the frame we stepped up: we're briefly airborne on purpose, and stepping
         // down would pull us straight back off the step we just climbed
         _steppedDownLastFrame = !steppedUp && HandleStepDown(wasGrounded);
+
+        if (GlobalPosition.Y < _fallLimit)
+            Respawn();
     }
 
+    #endregion
+
+    #region Respawn
+    /// <summary>
+    /// Puts the player back at their starting position, standing still.
+    /// </summary>
+    public void Respawn()
+    {
+        GlobalTransform = _spawnTransform;
+
+        // Drop all the momentum from the fall, or they'd land at terminal velocity
+        Velocity = Vector3.Zero;
+        _steppedDownLastFrame = false;
+
+        // Teleport cleanly instead of smoothing the jump across the map, if physics interpolation is on
+        ResetPhysicsInterpolation();
+    }
     #endregion
 
     #region Input Handling
