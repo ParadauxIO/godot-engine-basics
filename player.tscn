@@ -146,13 +146,13 @@ mesh = SubResource("SphereMesh_pylmc")
 shape = SubResource("CapsuleShape3D_sh265")
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1919041622 node_paths=PackedStringArray("_springArm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 script = ExtResource("2_onrkg")
 _springArm = NodePath("SpringArm3D")
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=710003319]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 0, 0)
 shape = SubResource("SphereShape3D_cam01")
 spring_length = 3.0
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=2022504532]
-transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 0, 0)
