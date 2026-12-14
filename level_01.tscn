@@ -9,7 +9,21 @@ size = Vector3(10, 0.25, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_bri2l"]
 size = Vector3(10, 0.25, 10)
 
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_env01"]
+
+[sub_resource type="Sky" id="Sky_env01"]
+sky_material = SubResource("ProceduralSkyMaterial_env01")
+
+[sub_resource type="Environment" id="Environment_env01"]
+background_mode = 2
+sky = SubResource("Sky_env01")
+ambient_light_source = 3
+tonemap_mode = 2
+
 [node name="Level01" type="Node3D" unique_id=1431540614]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1431540615]
+environment = SubResource("Environment_env01")
 
 [node name="Player" parent="." unique_id=1251080591 instance=ExtResource("1_bri2l")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1725669, 0)
@@ -26,6 +40,7 @@ shape = SubResource("BoxShape3D_bri2l")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1705311698]
 transform = Transform3D(1, 0, 0, 0, 0.7585431, 0.6516229, 0, -0.6516229, 0.7585431, 0, 8.225206, 7.6055107)
 light_color = Color(1, 0.9647059, 0.7764706, 1)
+shadow_enabled = true
 
 [node name="Stairs" parent="." unique_id=888327434 instance=ExtResource("2_dvup1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, -4)
