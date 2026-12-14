@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://nxbqegwhlggg"]
+
+[ext_resource type="PackedScene" uid="uid://wao28mlxn1iu" path="res://player.tscn" id="1_bri2l"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_jt1vd"]
+size = Vector3(10, 0.25, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bri2l"]
+size = Vector3(10, 0.25, 10)
+
+[node name="Level01" type="Node3D" unique_id=1431540614]
+
+[node name="Player" parent="." unique_id=1251080591 instance=ExtResource("1_bri2l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1725669, 0)
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=480442864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=1777346893]
+mesh = SubResource("BoxMesh_jt1vd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=319810138]
+shape = SubResource("BoxShape3D_bri2l")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1705311698]
+transform = Transform3D(1, 0, 0, 0, 0.7585431, 0.6516229, 0, -0.6516229, 0.7585431, 0, 8.225206, 7.6055107)
+light_color = Color(1, 0.9647059, 0.7764706, 1)

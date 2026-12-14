@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://wao28mlxn1iu"]
+
+[ext_resource type="Script" uid="uid://c3piwxrnnpujv" path="res://Scripts/Player.cs" id="1_4flbx"]
+[ext_resource type="Script" uid="uid://cqu2yssqrqk6c" path="res://Scripts/CameraController.cs" id="2_onrkg"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_dvup1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_3imfn"]
+size = Vector3(0.25, 0.25, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sh265"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cam01"]
+radius = 0.3
+
+[node name="Player" type="CharacterBody3D" unique_id=1251080591 node_paths=PackedStringArray("_playerModel", "_cameraController")]
+script = ExtResource("1_4flbx")
+_playerModel = NodePath("Body")
+_cameraController = NodePath("CameraPivot")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=789499744]
+mesh = SubResource("CapsuleMesh_dvup1")
+
+[node name="ForwardDirection" type="MeshInstance3D" parent="Body" unique_id=1672163286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+mesh = SubResource("BoxMesh_3imfn")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1926044678]
+shape = SubResource("CapsuleShape3D_sh265")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1919041622 node_paths=PackedStringArray("_springArm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+script = ExtResource("2_onrkg")
+_springArm = NodePath("SpringArm3D")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=710003319]
+shape = SubResource("SphereShape3D_cam01")
+spring_length = 3.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=2022504532]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 0, 0)
