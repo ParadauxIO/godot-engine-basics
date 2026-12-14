@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://nxbqegwhlggg"]
 
 [ext_resource type="PackedScene" uid="uid://wao28mlxn1iu" path="res://player.tscn" id="1_bri2l"]
+[ext_resource type="PackedScene" uid="uid://ndi2thakc2i2" path="res://stairs.tscn" id="2_dvup1"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_jt1vd"]
 size = Vector3(10, 0.25, 10)
@@ -25,3 +26,16 @@ shape = SubResource("BoxShape3D_bri2l")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1705311698]
 transform = Transform3D(1, 0, 0, 0, 0.7585431, 0.6516229, 0, -0.6516229, 0.7585431, 0, 8.225206, 7.6055107)
 light_color = Color(1, 0.9647059, 0.7764706, 1)
+
+[node name="Stairs" parent="." unique_id=888327434 instance=ExtResource("2_dvup1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, -4)
+StepCount = 20
+
+[node name="UpperGround" type="StaticBody3D" parent="." unique_id=480442865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -17)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="UpperGround" unique_id=1777346894]
+mesh = SubResource("BoxMesh_jt1vd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperGround" unique_id=319810139]
+shape = SubResource("BoxShape3D_bri2l")

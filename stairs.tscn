@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ndi2thakc2i2"]
+
+[ext_resource type="Script" path="res://Scripts/Stairs.cs" id="1_stairs"]
+
+[node name="Stairs" type="Node3D" unique_id=888327434]
+script = ExtResource("1_stairs")
