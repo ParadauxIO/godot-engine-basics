@@ -20,7 +20,10 @@ public partial class Player : CharacterBody3D
     #region Movement Settings
     [ExportGroup("Movement")]
     [Export] private float _baseMovementSpeed = 5f;
-    [Export] private float _rotationSpeed = 6f;
+    /// <summary>
+    /// How quickly the bean turns to face where it's moving. Higher = snappier.
+    /// </summary>
+    [Export] private float _rotationSpeed = 12f;
 
     [ExportGroup("Jumping")]
     [Export] private float _jumpVelocity = 4.5f;
@@ -109,8 +112,8 @@ public partial class Player : CharacterBody3D
         HandleInput();
         HandleGravity(delta);
         HandleJump();
-        HandleRotation();
         HandleMovement();
+        HandleRotation(delta);
         bool steppedUp = HandleStepUp(delta);
 
         bool wasGrounded = IsGrounded;
@@ -330,15 +333,14 @@ public partial class Player : CharacterBody3D
         // Negative X to match typical right-hand coordinate system expectations
         Vector3 cameraRight = -_cameraController.GlobalBasis.X;
 
-        // Calculate movement speed based on input direction (forward vs backward)
-        float moveSpeed = CalculateMovementSpeed(-_inputDirection.Y);
+        // Combine forward/back and left/right input into one direction along the ground.
+        // Input.GetVector already keeps this at length 1 or less, so diagonals aren't faster
+        // and a gamepad stick pushed halfway moves at half speed.
+        Vector3 moveDirection = cameraForward * _inputDirection.Y + cameraRight * _inputDirection.X;
 
-        // Create movement direction by combining forward/backward and left/right inputs
-        // Normalized ensures diagonal movement isn't faster than cardinal movement
-        Vector3 moveDirection = (cameraForward * _inputDirection.Y + cameraRight * _inputDirection.X).Normalized();
-
-        // Apply movement to velocity while preserving Y component for gravity/jumping
-        Velocity = new Vector3(moveDirection.X * moveSpeed, Velocity.Y, moveDirection.Z * moveSpeed);
+        // Same speed in every direction: the bean turns to face where it's going (HandleRotation),
+        // so there's no walking backwards to slow down for
+        Velocity = new Vector3(moveDirection.X * _baseMovementSpeed, Velocity.Y, moveDirection.Z * _baseMovementSpeed);
 
         //Animation stuff
         //Vector2 locomotionDirection = new Vector2(_inputDirection.X, -_inputDirection.Y);
@@ -348,51 +350,35 @@ public partial class Player : CharacterBody3D
 
     #region Rotation
     /// <summary>
-    /// Handles smooth rotation of the player model to face movement direction.
-    /// Creates smooth turning animation instead of instant snapping to new directions.
-    /// Only rotates when there is input and a player model is assigned.
+    /// Smoothly turns the player model to face the direction it's moving, like most 3D platformers.
+    /// When standing still it keeps facing wherever it last moved.
     /// </summary>
-    private void HandleRotation()
+    /// <param name="delta">Time elapsed since the last physics frame</param>
+    private void HandleRotation(double delta)
     {
-        if (_cameraController == null || _playerModel == null)
+        if (_playerModel == null)
         {
-            GD.PrintErr("CameraController and/or PlayerModel is not set!");
+            GD.PrintErr("PlayerModel is not set!");
             return;
         }
 
-        // Get the forward direction vectors for both camera and player model
-        Vector3 cameraForward = _cameraController.GlobalBasis.Z;
-        Vector3 playerForward = _playerModel.Basis.Z;
+        Vector3 horizontal = new Vector3(Velocity.X, 0, Velocity.Z);
+        if (horizontal.LengthSquared() < 0.01f)
+            return;
 
-        // Calculate how aligned the camera and player are (1.0 = perfectly aligned)
-        float alignment = cameraForward.Dot(playerForward);
+        // The model's face points along its -Z. A yaw of θ turns -Z to (-sin θ, 0, -cos θ),
+        // so the yaw that faces the movement direction is atan2(-x, -z).
+        float targetAngle = Mathf.Atan2(-horizontal.X, -horizontal.Z);
 
-        // Only rotate if not already closely aligned (avoid unnecessary calculations)
-        if (alignment < 0.99f)
-        {
+        // LerpAngle takes the short way round (never spins 350° instead of 10°).
+        // The 1 - e^(-speed * dt) weight makes the turn feel the same at any frame rate.
+        float weight = 1f - Mathf.Exp(-_rotationSpeed * (float)delta);
+        float smoothAngle = Mathf.LerpAngle(_playerModel.Rotation.Y, targetAngle, weight);
 
-            // Calculate the target angle based on camera's forward direction
-            // Atan2 converts X and Z coordinates into a rotation angle (like finding which way to point)
-            // Example: if camera looks right, it tells the player "turn to face right too!"
-            float targetAngle = Mathf.Atan2(cameraForward.X, cameraForward.Z);
+        // Keep the angle in -180°..180° so it doesn't creep upward after many turns
+        smoothAngle = Mathf.Wrap(smoothAngle, -Mathf.Pi, Mathf.Pi);
 
-            // Smoothly interpolate from current rotation to target rotation
-            // LerpAngle gradually blends between two angles to create smooth rotation - the third parameter (weight) controls how fast it turns
-            // Example: if you're facing north and want to face east, it slowly turns you instead of snapping East instantly
-            float smoothAngle = Mathf.LerpAngle(_playerModel.Rotation.Y, targetAngle, (float)(_rotationSpeed * GetProcessDeltaTime()));
-
-            // Apply the smooth rotation to the player model
-            // Try: Replace "smoothAngle" with targetAngle to see an example of "instant snapping"
-            Vector3 newRotation = new Vector3(_playerModel.Rotation.X, smoothAngle, _playerModel.Rotation.Z);
-            _playerModel.Rotation = newRotation;
-        }
+        _playerModel.Rotation = new Vector3(_playerModel.Rotation.X, smoothAngle, _playerModel.Rotation.Z);
     }
-    
-        /// <summary>
-    /// Calculates movement speed based on direction - forward movement is full speed, backward is reduced
-    /// </summary>
-    /// <param name="direction">The movement direction value (positive = forward, negative = backward)</param>
-    /// <returns>The calculated movement speed</returns>
-    private float CalculateMovementSpeed(float direction) => direction < 0 ? _baseMovementSpeed : _baseMovementSpeed * 0.25f;
     #endregion
 }
