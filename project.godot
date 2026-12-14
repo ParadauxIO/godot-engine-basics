@@ -13,7 +13,6 @@ config_version=5
 config/name="EngineBasics"
 run/main_scene="uid://nxbqegwhlggg"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
-config/icon="res://icon.svg"
 
 [display]
 
